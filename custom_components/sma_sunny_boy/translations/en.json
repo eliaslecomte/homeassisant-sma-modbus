@@ -1,0 +1,142 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Enter the network address of the inverter. Modbus must be enabled on the device first, under External Communication in its web interface.",
+        "data": {
+          "host": "[%key:common::config_flow::data::host%]",
+          "port": "[%key:common::config_flow::data::port%]",
+          "unit_id": "Modbus unit ID"
+        },
+        "data_description": {
+          "host": "The hostname or IP address of the inverter.",
+          "port": "The TCP port the inverter's Modbus interface listens on. SMA uses 502 by default.",
+          "unit_id": "The inverter's Modbus unit ID. SMA uses 3 by default; it can be changed on the device between 3 and 123."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "[%key:common::config_flow::error::cannot_connect%]",
+      "connection_conflict": "Another integration already uses this device over different connection settings.",
+      "no_serial_number": "The inverter did not report a serial number. Check that the Modbus interface is fully enabled."
+    },
+    "abort": {
+      "already_configured": "[%key:common::config_flow::abort::already_configured_device%]"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "fault": {
+        "name": "Fault"
+      },
+      "derating": {
+        "name": "Derating"
+      },
+      "feeding_in": {
+        "name": "Feeding in"
+      }
+    },
+    "sensor": {
+      "ac_power": {
+        "name": "AC power"
+      },
+      "grid_voltage": {
+        "name": "Grid voltage"
+      },
+      "grid_current": {
+        "name": "Grid current"
+      },
+      "grid_frequency": {
+        "name": "Grid frequency"
+      },
+      "reactive_power": {
+        "name": "Reactive power"
+      },
+      "apparent_power": {
+        "name": "Apparent power"
+      },
+      "power_factor": {
+        "name": "Power factor"
+      },
+      "dc_power": {
+        "name": "DC power"
+      },
+      "dc_voltage": {
+        "name": "DC voltage {input}"
+      },
+      "dc_current": {
+        "name": "DC current {input}"
+      },
+      "dc_input_power": {
+        "name": "DC power {input}"
+      },
+      "insulation_resistance": {
+        "name": "Insulation resistance"
+      },
+      "internal_temperature": {
+        "name": "Internal temperature"
+      },
+      "rated_power": {
+        "name": "Rated power"
+      },
+      "total_yield": {
+        "name": "Total yield"
+      },
+      "daily_yield": {
+        "name": "Daily yield"
+      },
+      "operating_time": {
+        "name": "Operating time"
+      },
+      "feed_in_time": {
+        "name": "Feed-in time"
+      },
+      "battery_capacity": {
+        "name": "Battery capacity"
+      },
+      "battery_temperature": {
+        "name": "Battery temperature"
+      },
+      "condition": {
+        "name": "Condition",
+        "state": {
+          "fault": "Fault",
+          "off": "Off",
+          "ok": "OK",
+          "warning": "Warning"
+        }
+      },
+      "operating_status": {
+        "name": "Operating status",
+        "state": {
+          "mpp": "MPP",
+          "stop": "Stop",
+          "constant_voltage": "Constant voltage",
+          "fault": "Fault",
+          "waiting_for_pv_voltage": "Waiting for PV voltage",
+          "start": "Start",
+          "shut_down": "Shutting down",
+          "waiting_for_utility": "Waiting for utility company",
+          "stand_alone": "Stand-alone operation",
+          "derating": "Derating"
+        }
+      },
+      "grid_relay": {
+        "name": "Grid relay",
+        "state": {
+          "closed": "Closed",
+          "open": "Open"
+        }
+      },
+      "derating_reason": {
+        "name": "Derating reason",
+        "state": {
+          "overtemperature": "Overtemperature",
+          "not_active": "Not active",
+          "frequency_deviation": "Frequency deviation",
+          "voltage_deviation": "Voltage deviation"
+        }
+      }
+    }
+  }
+}

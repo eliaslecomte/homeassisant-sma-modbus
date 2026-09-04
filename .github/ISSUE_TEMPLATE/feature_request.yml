@@ -1,0 +1,19 @@
+name: Feature request
+description: Suggest an addition to the integration
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What would you like to see?
+    validations:
+      required: true
+  - type: textarea
+    id: registers
+    attributes:
+      label: Which registers does it need?
+      description: |
+        If you are asking for a value the integration does not expose yet, the
+        SMA parameter list for your model names the register. Quoting the
+        channel name (for example `GridMs.TotW`) and its address makes it much
+        quicker to add.

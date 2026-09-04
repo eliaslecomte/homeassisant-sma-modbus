@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+
+set -e
+
+cd "$(dirname "$0")/.."
+
+# Rebuild the vendored library and integration from their sources. Pass --check
+# to verify the copy is current without writing anything.
+python3 scripts/vendor.py "$@"

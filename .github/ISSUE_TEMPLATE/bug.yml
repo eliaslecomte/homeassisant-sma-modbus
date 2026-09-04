@@ -1,0 +1,53 @@
+name: Bug report
+description: Report a problem with the integration
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before reporting, please download the diagnostics for your inverter
+        (device page → three-dot menu → Download diagnostics) and attach them.
+        They contain the raw register values, which is what is needed to tell a
+        decoding problem from a device problem. The serial number and network
+        addresses are removed automatically.
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Inverter model
+      placeholder: SB5.0-1AV-41
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Inverter firmware version
+      placeholder: 4.01.15.R
+  - type: input
+    id: version
+    attributes:
+      label: Integration version
+    validations:
+      required: true
+  - type: input
+    id: ha_version
+    attributes:
+      label: Home Assistant version
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant log output
+      render: text
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: Attach the downloaded diagnostics file here.

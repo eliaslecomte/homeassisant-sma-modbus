@@ -1,0 +1,18 @@
+# https://www.home-assistant.io/integrations/default_config/
+default_config:
+
+# https://www.home-assistant.io/integrations/homeassistant/
+homeassistant:
+  debug: true
+
+# The integration borrows its Modbus connection from this component, so it must
+# be loaded. It needs no YAML configuration of its own.
+modbus:
+
+# https://www.home-assistant.io/integrations/logger/
+logger:
+  default: info
+  logs:
+    custom_components.sma_sunny_boy: debug
+    custom_components.sma_sunny_boy.sma_modbus: debug
+    modbus_connection: debug

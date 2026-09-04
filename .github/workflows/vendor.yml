@@ -1,0 +1,51 @@
+name: Vendored copy
+
+# The library and the integration modules in custom_components/ are generated
+# from the sma-modbus and core-integration repositories by scripts/vendor.py.
+# This checks the committed copy matches its sources, so a change made in the
+# wrong place is caught rather than silently diverging.
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Vendored copy is current
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout this repository
+        uses: actions/checkout@v5
+        with:
+          path: sma-sunny-boy-hacs
+          persist-credentials: false
+
+      - name: Checkout the device library
+        uses: actions/checkout@v5
+        with:
+          repository: sma-modbus/sma-modbus
+          path: sma-modbus
+          persist-credentials: false
+
+      - name: Checkout the core integration
+        uses: actions/checkout@v5
+        with:
+          repository: sma-modbus/core-integration
+          path: core-integration
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Check the vendored copy
+        working-directory: sma-sunny-boy-hacs
+        run: python3 scripts/vendor.py --check

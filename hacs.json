@@ -1,0 +1,7 @@
+{
+  "name": "SMA Sunny Boy (Modbus)",
+  "content_in_root": false,
+  "hide_default_branch": true,
+  "homeassistant": "2026.9.0",
+  "render_readme": true
+}
