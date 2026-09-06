@@ -10,6 +10,7 @@ correctly.
 image drives the real decoding path.
 """
 
+import pathlib
 from collections.abc import Generator
 from contextlib import asynccontextmanager
 from unittest.mock import patch
@@ -19,6 +20,9 @@ from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from modbus_connection.mock import MockModbusConnection, MockModbusUnit
 from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+from custom_components.sma_sunny_boy.sma_modbus.metadata import DataType
+from custom_components.sma_sunny_boy.sma_modbus.subsystems import Battery
 
 DOMAIN = "sma_sunny_boy"
 CONF_UNIT_ID = "unit_id"
@@ -54,6 +58,26 @@ HOLDING: dict[int, list[int]] = {
     30517: [0, 0, 0, 5000],  # daily yield 5000 Wh
     30231: [0, 5000],  # rated power 5000 W
     30953: [0xFFFF, 0xFEB6],  # internal temperature -33.0 degC
+    # Power-control readable mirror: 50.00% normalized active-power limit.
+    41255: [5000],
+}
+
+# A PV-only inverter answers the whole battery block with the NaN sentinel for
+# each register's own data type, not zero — zero is a valid reading (0% charge)
+# and would make Battery.is_present see a battery that isn't there. Derived
+# from the library's own field declarations so it can't drift from them.
+_NAN_SENTINELS: dict[DataType, list[int]] = {
+    DataType.S16: [0x8000],
+    DataType.U16: [0xFFFF],
+    DataType.S32: [0x8000, 0x0000],
+    DataType.U32: [0xFFFF, 0xFFFF],
+    DataType.U64: [0xFFFF] * 4,
+}
+NO_BATTERY: dict[int, list[int]] = {
+    field.sma_metadata.address: _NAN_SENTINELS.get(
+        field.sma_metadata.data_type, [0xFFFF] * field.count
+    )
+    for field in Battery.declared_fields.values()
 }
 
 
@@ -66,11 +90,34 @@ def auto_enable_custom_integrations(
 
 
 @pytest.fixture
+def hass_config_dir() -> str:
+    """Point Home Assistant's config dir at this repository.
+
+    Overrides pytest_homeassistant_custom_component's default, which mounts
+    its own bundled placeholder ``testing_config`` directory instead of this
+    repository. ``homeassistant.loader.async_setup()`` calls
+    ``_async_mount_config_dir()`` on every ``hass`` fixture instantiation,
+    which inserts ``hass.config.config_dir`` at ``sys.path[0]`` and imports
+    ``custom_components`` from there — caching the result in ``sys.modules``
+    for every later test in the session, regardless of that test's own
+    ``config_dir``. Without this override, the very first test to run mounts
+    the plugin's empty placeholder package permanently, and every later
+    lookup of this integration fails with ``IntegrationNotFound``.
+    """
+    return str(pathlib.Path(__file__).parent.parent)
+
+
+@pytest.fixture
 def mock_modbus_unit(
     mock_modbus_connection: MockModbusConnection,
 ) -> MockModbusUnit:
     """Return a seeded Sunny Boy on SMA's default unit."""
     unit = mock_modbus_connection.for_unit(UNIT_ID)
+    # This test device has no battery. Seed its whole register block with the
+    # NaN sentinel first, so it reads as absent; HOLDING then overlays the
+    # values this device actually reports.
+    for address, words in NO_BATTERY.items():
+        unit.holding[address] = words
     for address, words in HOLDING.items():
         unit.holding[address] = words
     return unit

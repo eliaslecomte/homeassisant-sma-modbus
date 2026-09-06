@@ -4,8 +4,8 @@
       "user": {
         "description": "Enter the network address of the inverter. Modbus must be enabled on the device first, under External Communication in its web interface.",
         "data": {
-          "host": "[%key:common::config_flow::data::host%]",
-          "port": "[%key:common::config_flow::data::port%]",
+          "host": "Hostname or IP address",
+          "port": "Modbus TCP port",
           "unit_id": "Modbus unit ID"
         },
         "data_description": {
@@ -16,15 +16,20 @@
       }
     },
     "error": {
-      "cannot_connect": "[%key:common::config_flow::error::cannot_connect%]",
+      "cannot_connect": "Failed to connect",
       "connection_conflict": "Another integration already uses this device over different connection settings.",
       "no_serial_number": "The inverter did not report a serial number. Check that the Modbus interface is fully enabled."
     },
     "abort": {
-      "already_configured": "[%key:common::config_flow::abort::already_configured_device%]"
+      "already_configured": "This device is already configured"
     }
   },
   "entity": {
+    "number": {
+      "active_power_limit": {
+        "name": "Active power limit"
+      }
+    },
     "binary_sensor": {
       "fault": {
         "name": "Fault"

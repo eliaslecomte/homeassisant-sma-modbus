@@ -4,10 +4,13 @@ from datetime import timedelta
 
 import pytest
 from freezegun.api import FrozenDateTimeFactory
+from homeassistant.components.number import DOMAIN as NUMBER_DOMAIN
+from homeassistant.components.number import SERVICE_SET_VALUE
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.const import STATE_UNAVAILABLE
+from homeassistant.const import ATTR_ENTITY_ID, STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
 from modbus_connection import IllegalDataAddressError, ModbusTimeoutError
 from modbus_connection.mock import MockModbusUnit
 from pytest_homeassistant_custom_component.common import (
@@ -16,6 +19,8 @@ from pytest_homeassistant_custom_component.common import (
 )
 
 from .conftest import DOMAIN, SERIAL
+
+ACTIVE_POWER_LIMIT = "number.sunny_boy_5_0_active_power_limit"
 
 
 async def test_setup_and_unload(
@@ -36,7 +41,9 @@ async def test_device_registry_entry(
     device_registry: dr.DeviceRegistry,
 ) -> None:
     """The device is registered with the identity read off the type label."""
-    device = device_registry.async_get_device(identifiers={(DOMAIN, SERIAL)})
+    device = device_registry.async_get_device_by_identifier(
+        (DOMAIN, SERIAL), init_integration.entry_id
+    )
 
     assert device is not None
     assert device.manufacturer == "SMA Solar Technology AG"
@@ -86,6 +93,35 @@ async def test_binary_sensors(
     assert hass.states.get("binary_sensor.sunny_boy_5_0_fault").state == "off"
     assert hass.states.get("binary_sensor.sunny_boy_5_0_derating").state == "off"
     assert hass.states.get("binary_sensor.sunny_boy_5_0_feeding_in").state == "on"
+
+
+async def test_active_power_limit_writes_the_cyclic_command(
+    hass: HomeAssistant,
+    init_integration: MockConfigEntry,
+    mock_modbus_unit: MockModbusUnit,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """The opt-in control writes SMA's safe curtailment command."""
+    assert hass.states.get(ACTIVE_POWER_LIMIT) is None
+
+    entity_registry.async_update_entity(ACTIVE_POWER_LIMIT, disabled_by=None)
+    await hass.async_block_till_done()
+    # Home Assistant only reloads the entry after enabling a disabled entity on
+    # a debounce timer (to batch several such changes); force it here rather
+    # than waiting on that timer in the test.
+    await hass.config_entries.async_reload(init_integration.entry_id)
+    await hass.async_block_till_done()
+
+    assert hass.states.get(ACTIVE_POWER_LIMIT).state == "50.0"
+
+    await hass.services.async_call(
+        NUMBER_DOMAIN,
+        SERVICE_SET_VALUE,
+        {ATTR_ENTITY_ID: ACTIVE_POWER_LIMIT, "value": 70},
+        blocking=True,
+    )
+
+    assert await mock_modbus_unit.read_holding_registers(40016, 1) == [70]
 
 
 async def test_battery_sensors_absent_without_a_battery(

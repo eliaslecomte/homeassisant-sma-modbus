@@ -30,14 +30,14 @@ jobs:
       - name: Checkout the device library
         uses: actions/checkout@v5
         with:
-          repository: sma-modbus/sma-modbus
+          repository: eliaslecomte/sma-modbus
           path: sma-modbus
           persist-credentials: false
 
       - name: Checkout the core integration
         uses: actions/checkout@v5
         with:
-          repository: sma-modbus/core-integration
+          repository: eliaslecomte/core-integration
           path: core-integration
           persist-credentials: false
 

@@ -78,18 +78,22 @@ device that is genuinely reporting something odd, and it replays directly into
 the library's test suite. The serial number and network addresses are removed
 before the file is written.
 
-## Writing to the inverter
+## Curtailment control
 
-This integration is **read-only**, deliberately.
+The **Active power limit** number entity is disabled by default. Enable it from
+the device's entity list only when the inverter has already been configured to
+accept external active-power control.
 
-SMA states that the parameters behind writable Modbus registers are held in
-flash and are intended for long-term device settings, and that changing them
-cyclically destroys the flash. The bundled library enforces that distinction —
-stored settings are refused on the ordinary write path, and grid-protection
-parameters need the installer's Grid Guard code — but no Home Assistant entity
-exposes a write yet. Grid-management setpoints (curtailment and similar) are
-safe to write repeatedly and are the sensible place to start if you need
-control; open an issue if that is what you are after.
+It accepts whole values from 0 to 100%, and writes SMA's cyclic-safe
+grid-management command. Use its standard `number.set_value` action in an
+automation rather than a raw Modbus register write.
+
+SMA states that most writable Modbus parameters are persistent settings held
+in flash, and cyclic writes to them can destroy that flash. This integration
+does not expose those settings or Grid Guard-protected parameters. It exposes
+only this control command, which SMA explicitly permits to be written
+cyclically. The inverter's separately configured communication timeout and
+fallback behaviour still apply if Home Assistant stops sending commands.
 
 ## Relationship to the built-in `sma` integration
 

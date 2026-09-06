@@ -29,6 +29,7 @@ from .coordinator import SmaSunnyBoyConfigEntry, build_coordinators
 
 PLATFORMS: list[Platform] = [
     Platform.BINARY_SENSOR,
+    Platform.NUMBER,
     Platform.SENSOR,
 ]
 
