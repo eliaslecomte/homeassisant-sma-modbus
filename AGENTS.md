@@ -7,7 +7,8 @@ copy of the `sma-modbus` library.
   `scripts/vendor.py` from the sibling checkouts `../sma-modbus` and
   `../core-integration`. Change the source there and rerun the script. Only
   `manifest.json`, `strings.json` and `translations/` are maintained here.
-- CI runs `scripts/vendor.py --check` and fails when the copy is stale.
+- CI does not check the vendored copy. Run `scripts/vendor --check` yourself; it
+  needs both checkouts.
 - The manifest has no `requirements` on purpose: the library is bundled.
 - Verify with `ruff check .`, `ruff format . --check` and `pytest tests`, in a
   virtual environment with `requirements_common.txt` and
