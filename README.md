@@ -114,7 +114,7 @@ The contents of `custom_components/sma_sunny_boy/` are **generated**. The librar
 comes from [`sma-modbus`](https://github.com/sma-modbus/sma-modbus) and the
 integration modules from the Home Assistant Core tree; `scripts/vendor.py` copies
 both in and rewrites the library import. Fix things in their source repository
-and re-run the script — a CI job checks the copy has not drifted.
+and re-run the script; `scripts/vendor --check` reports whether the copy has drifted.
 
 Only `manifest.json` and `strings.json` are maintained here, because they differ
 from the Core versions on purpose.
