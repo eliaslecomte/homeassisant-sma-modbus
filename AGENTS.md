@@ -16,5 +16,8 @@ copy of the `sma-modbus` library.
 - Do not change the integration `version`, tag or publish a release unless
   asked. Never test against a live Home Assistant.
 
+Before finishing work, follow the
+[apply-guidelines skill](.agents/skills/apply-guidelines/SKILL.md).
+
 `CONTRIBUTING.md` explains where each kind of change belongs. Read
 `.agents/skills/update-dependencies/SKILL.md` before updating dependencies.
