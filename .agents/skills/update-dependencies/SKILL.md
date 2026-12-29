@@ -48,3 +48,5 @@ Recheck every entry on each run. Remove it once the blocker is gone, and add new
   release, which pins 2026.10.4 (2026-12-28); recheck at its next release.
 - `pymodbus` 3.17: held because upstream describes it as a major internal refactor (2026-12-28). Recheck with
   the Home Assistant version it ships in.
+- `habluetooth` 7.1.2 is the version in Home Assistant's `package_constraints.txt`; it moves with Home Assistant.
+  10.x removes `recover_adapter`, which the pytest plugin patches (2026-12-30).
