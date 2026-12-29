@@ -26,7 +26,7 @@ for a package that is bundled), and it is maintained here.
 Run it after changing either source, and commit the result::
 
     python scripts/vendor.py
-    python scripts/vendor.py --check   # fail if the copy is stale (used by CI)
+    python scripts/vendor.py --check   # fail if the copy is stale
 """
 
 from __future__ import annotations
